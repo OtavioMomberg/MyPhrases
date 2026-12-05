@@ -1,5 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
+import 'package:favorite_phrases/ui/screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,12 +20,8 @@ class const MyPhrases({super.key}) extends StatelessWidget {
     return MaterialApp(
       title: "MyPhrases",
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: .fromSeed(
-          seedColor: Colors.deepPurple
-        ),
-      ),
-      home: const SizedBox(),
+      theme: AppThemes.themeData,
+      home: const HomeScreen(),
     );
   }
 }

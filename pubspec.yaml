@@ -51,4 +51,4 @@ flutter:
   fonts:
     - family: ChelseaMarket
       fonts:
-        - asset: fonts/ChelseaMarket-Regular.ttf
+        - asset: assets/fonts/ChelseaMarket-Regular.ttf
