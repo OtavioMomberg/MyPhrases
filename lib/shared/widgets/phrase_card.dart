@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
 import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
 import 'package:favorite_phrases/data/database/feelings_source.dart';
 import 'package:favorite_phrases/data/models/phrase.dart';
@@ -78,7 +77,7 @@ class const PhraseCard({
                         : Icons.favorite_border,
                       color: phrase.isFavorite
                         ? Colors.pinkAccent
-                        : AppColors.white,
+                        : backgroundColor,
                     ),
                   ),
                 ),

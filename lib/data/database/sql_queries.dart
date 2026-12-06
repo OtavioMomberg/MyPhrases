@@ -40,7 +40,7 @@ final selectFavoritePhrasesQuery = '''
   WHERE p.$phraseIsFavorite = 1
 ''';
 
-final selectPhraseByIdQuery = '''
+final selectRandomPhraseQuery = '''
   SELECT
     p.$phraseId,
     p.$phraseText,
@@ -50,18 +50,7 @@ final selectPhraseByIdQuery = '''
     f.$feelingName
   FROM $phrasesTableName p
   JOIN $feelingsTableName f ON p.$phraseFeelingFk = f.$feelingId
-  WHERE p.$phraseId = ?
-''';
-
-// AMOUNT PHRASES QUERIES
-final incrementAmountPhrasesQuery = '''
-  UPDATE $amountPhrasesTableName
-  SET $amountValue = $amountValue + 1
-  WHERE $amountId = ?
-''';
-
-final decrementAmountPhrasesQuery = '''
-  UPDATE $amountPhrasesTableName
-  SET $amountValue = $amountValue - 1
-  WHERE $amountId = ?
-''';
+  WHERE p.$phraseId != ?
+  ORDER BY RANDOM()
+  LIMIT 1;
+''';         

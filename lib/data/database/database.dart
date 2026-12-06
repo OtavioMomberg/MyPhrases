@@ -4,9 +4,14 @@ import 'package:favorite_phrases/core/exports/export_to_db.dart';
 
 typedef Phrases = Future<List<Phrase>>;
 typedef Feelings = Future<List<Feeling>>;
+typedef DbResponse = List<Map<String, Object?>>;
 
 final class AppDatabase._() {
   Database? _db;
+
+  //---------------------------------------------------------------------------------------------
+  //                                      SINGLETON INSTANCE
+  //---------------------------------------------------------------------------------------------
 
   static final _instance = AppDatabase._();
   factory instance() => _instance;
@@ -18,6 +23,10 @@ final class AppDatabase._() {
     _db = await _createDatabase();
     return _db!;
   }
+
+  //---------------------------------------------------------------------------------------------
+  //                                      SETUP DATABASE
+  //---------------------------------------------------------------------------------------------
 
   Future<Database> _createDatabase() async {
     final databaseDirPath = await getDatabasesPath();
@@ -31,28 +40,30 @@ final class AppDatabase._() {
       onCreate: (db, version) async {
         await db.execute(feelingsTable);
         await db.execute(phrasesTable);
-        await db.execute(amountPhrasesTable);
 
-        await db.transaction((txn) async {
-          for (final feeling in FeelingsSource.defaultFeelings) {
-            await txn.insert(
-              feelingsTableName,
-              {
-                feelingId: feeling.id,
-                feelingName: feeling.feeling
-              },
-              conflictAlgorithm: .ignore,
-            );
-          }
-          await txn.insert(
-            amountPhrasesTableName,
-            {amountId: 1, amountValue: 0},
-            conflictAlgorithm: .ignore,
-          );
-        });
+        await _initialSeed(db: db);
       },
     );
     return database;
+  }
+
+  //---------------------------------------------------------------------------------------------
+  //                                      DB INITIAL SEED
+  //---------------------------------------------------------------------------------------------
+
+  Future<void> _initialSeed({required Database db}) async {
+    await db.transaction((txn) async {
+      for (final feeling in FeelingsSource.defaultFeelings) {
+        await txn.insert(
+          feelingsTableName, 
+          {
+            feelingId: feeling.id,
+            feelingName: feeling.feeling,
+          }, 
+          conflictAlgorithm: .ignore,
+        );
+      }
+    });
   }
 
   //---------------------------------------------------------------------------------------------
@@ -69,7 +80,7 @@ final class AppDatabase._() {
   Phrases selectPhrasesByFeeling({required String feeling}) async {
     final db = await database;
     final data = await db.rawQuery(
-      selectPhrasesByFeelingQuery,
+      selectPhrasesByFeelingQuery, 
       [feeling],
     );
 
@@ -83,26 +94,26 @@ final class AppDatabase._() {
     return _phrases(data: data);
   }
 
-  Future<Phrase?> selectPhraseById({required int id}) async {
+  Future<Phrase> selectRandomPhrase({required int id}) async {
     final db = await database;
     final data = await db.rawQuery(
-      selectPhraseByIdQuery,
+      selectRandomPhraseQuery, 
       [id],
     );
 
-    return _phrases(data: data).firstOrNull;
+    return _phrases(data: data).firstOrNull ?? .empty();
   }
 
   Feelings selectFeelings() async {
     final db = await database;
     final data = await db.query(
-      feelingsTableName,
+      feelingsTableName, 
       orderBy: "$feelingId ASC",
     );
 
     return data.map(
       (e) => Feeling(
-        id: e[feelingId] as int, 
+        id: e[feelingId] as int,
         feeling: e[feelingName] as String,
       ),
     ).toList();
@@ -116,11 +127,11 @@ final class AppDatabase._() {
     final db = await database;
     final timestamp = DateTime.now().toIso8601String();
 
-    return db.transaction((txn) async {
-      final feelingFk = _getFeelingFK(txn: txn, phrase: phrase);
+    return db.transaction<int>((txn) async {
+      final feelingFk = await _getFeelingFK(txn: txn, phrase: phrase);
 
-      final insertedId = await txn.insert(
-        phrasesTableName,
+      return await txn.insert(
+        phrasesTableName, 
         {
           phraseText: phrase.phrase,
           phraseSource: phrase.source,
@@ -129,13 +140,6 @@ final class AppDatabase._() {
           phraseFeelingFk: feelingFk,
         },
       );
-
-      await txn.rawUpdate(
-        incrementAmountPhrasesQuery,
-        [1],
-      );
-
-      return insertedId;
     });
   }
 
@@ -144,14 +148,10 @@ final class AppDatabase._() {
   //---------------------------------------------------------------------------------------------
 
   Future<int> updatePhrase({required Phrase phrase}) async {
-    if (phrase.id == null) {
-      throw ArgumentError("Phrase.id cannot be null when updating a phrase.");
-    }
-
     final db = await database;
 
     return db.transaction((txn) async {
-      final feelingFk = _getFeelingFK(txn: txn, phrase: phrase);
+      final feelingFk = await _getFeelingFK(txn: txn, phrase: phrase);
 
       return txn.update(
         phrasesTableName,
@@ -173,42 +173,33 @@ final class AppDatabase._() {
 
   Future<int> deletePhrase({required int id}) async {
     final db = await database;
-
-    return db.transaction((txn) async {
-      final deletedRows = await txn.delete(
-        phrasesTableName,
-        where: "$phraseId = ?",
-        whereArgs: [id],
-      );
-
-      if (deletedRows > 0) {
-        await txn.rawUpdate(
-          decrementAmountPhrasesQuery,
-          [1],
-        );
-      }
-
-      return deletedRows;
-    });
+    return await db.delete(
+      phrasesTableName,
+      where: "$phraseId = ?",
+      whereArgs: [id],
+    );
   }
 
   //---------------------------------------------------------------------------------------------
   //                                      DB HELPER
   //---------------------------------------------------------------------------------------------
 
-  List<Phrase> _phrases({required List<Map<String, Object?>> data}) {
+  List<Phrase> _phrases({required DbResponse data}) {
     return data.map(
       (e) => Phrase(
-        id: e[phraseId] as int, 
-        phrase: e[phraseText] as String, 
-        source: e[phraseSource] as String, 
-        feeling: e[feelingName] as String, 
+        id: e[phraseId] as int,
+        phrase: e[phraseText] as String,
+        source: e[phraseSource] as String,
+        feeling: e[feelingName] as String,
         isFavorite: (e[phraseIsFavorite] as int) == 1,
       ),
     ).toList();
   }
 
-  Future<int> _getFeelingFK({required Transaction txn, required Phrase phrase}) async {
+  Future<int> _getFeelingFK({
+    required Transaction txn,
+    required Phrase phrase,
+  }) async {
     final feelingRows = await txn.query(
       feelingsTableName,
       columns: [feelingId],

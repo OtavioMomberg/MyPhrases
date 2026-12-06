@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
 import 'package:favorite_phrases/data/models/feeling.dart';
 
-
 final class const FeelingsSource._() {
   // Feelings
   static const neutral = "Neutro";

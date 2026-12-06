@@ -29,15 +29,3 @@ final phrasesTable = '''
     $phraseFeelingFk INTEGER NOT NULL DEFAULT 1 REFERENCES $feelingsTableName($feelingId)
   )
 ''';
-
-// AMOUNT PHRASES TABLE
-const amountPhrasesTableName = "amount_phrases";
-const amountId = "id";
-const amountValue = "amount";
-
-final amountPhrasesTable = '''
-  CREATE TABLE IF NOT EXISTS $amountPhrasesTableName (
-    $amountId INTEGER PRIMARY KEY,
-    $amountValue INTEGER NOT NULL
-  )
-''';
