@@ -14,6 +14,8 @@ void main() async {
 
   await PhrasesService.instance().sortPhrase();
 
+  PhrasesService.instance().getFeelings();
+
   runApp(const MyPhrases());
 }
 

@@ -13,15 +13,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) async { 
-        if (_service.currentPhraseID == 0) { return; }
-        await _service.sortPhrase();
-        if (!mounted) { return; }
-        setState(() {});
-      }
-    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_service.currentPhraseID == 0) { return; }
+      await _service.sortPhrase();
+      if (!mounted) { return; }
+      setState(() {});
+    });
   }
 
   @override
@@ -31,11 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(toolbarHeight: 0),
       body: SwapNavigation(
-        screens: const Screen(
-          upScreen: AddPhraseScreen(),
-          rightScreen: HomeScreen(),
-          bottomScreen: FilterFeelingsScreen(),
-          leftScreen: FavoritePhrasesScreen(),
+        screens: Screens(
+          upScreen: AddPhraseScreen(service: _service),
+          rightScreen: const HomeScreen(),
+          leftScreen: const FavoritePhrasesScreen(),
+          bottomScreen: const FilterFeelingsScreen(),
         ),
         navTypes: const DirectionsNavType(
           right: .pushReplacement,
@@ -44,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
           useSafeArea: true,
           child: Center(
             child: PhraseCard(
-              height: size.height * .6,
+              height: size.height * .6, 
               width: size.width * .8,
             ),
           ),

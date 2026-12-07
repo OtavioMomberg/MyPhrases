@@ -1,5 +1,8 @@
 import 'package:favorite_phrases/data/database/database.dart';
+import 'package:favorite_phrases/data/models/feeling.dart';
 import 'package:favorite_phrases/data/models/phrase.dart';
+
+const defaultFeelingText = "Selecione um Sentimento";
 
 final class PhrasesService._() {
   static final _instance = PhrasesService._();
@@ -12,6 +15,21 @@ final class PhrasesService._() {
 
   Phrase _phrase = .empty();
   Phrase get phrase => _phrase;
+
+  Feeling _feeling = .empty();
+  Feeling get feeling => _feeling;
+
+  final List<Feeling> _feelings = [];
+  List<Feeling> get feelings => .unmodifiable(_feelings);
+
+  void resetFeeling() => _feeling = .empty();
+
+  Future<void> getFeelings() async {
+    _feelings.addAll(await db.selectFeelings());
+  }
+
+  void chooseFeeling({required Feeling feel}) =>
+    _feeling = feel;
 
   Future<void> sortPhrase() async {
     _phrase = await db.selectRandomPhrase(id: _currentPhraseID);
@@ -27,5 +45,10 @@ final class PhrasesService._() {
       isFavorite: !_phrase.isFavorite
     );
     await db.updatePhrase(phrase: phrase);
+  }
+
+  Future<void> addPhrase({required Phrase phrase}) async {
+    final response = await db.insertPhrase(phrase: phrase);
+    print(response);
   }
 }

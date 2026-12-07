@@ -14,7 +14,7 @@ class const FormattedContainer({
       width: .infinity,
       padding: padding,
       decoration: const BoxDecoration(
-        gradient: AppThemes.gradient
+        gradient: AppThemes.gradient,
       ),
       child: useSafeArea 
         ? SafeArea(child: child ?? const SizedBox())

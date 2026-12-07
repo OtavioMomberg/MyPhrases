@@ -53,4 +53,9 @@ final class const AppThemes._() {
 
   static const stdBorderRadius = BorderRadius.all(.circular(12));
   static const largeBorderRadius = BorderRadius.all(.circular(50));
+
+  static final outlineInputBorder = OutlineInputBorder(
+    borderRadius: stdBorderRadius,
+    borderSide: .none,
+  );
 }
