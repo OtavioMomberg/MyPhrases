@@ -1,3 +1,4 @@
+import 'package:favorite_phrases/services/phrases_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
@@ -10,6 +11,8 @@ void main() async {
     .portraitUp,
     .portraitDown,
   ]);
+
+  await PhrasesService.instance().sortPhrase();
 
   runApp(const MyPhrases());
 }

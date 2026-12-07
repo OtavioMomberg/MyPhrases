@@ -28,4 +28,5 @@ final class const AppColors._() {
   static const grey = Color.fromARGB(255, 150, 150, 150);
   static const darkGrey = Color.fromARGB(255, 65, 65, 65);
   static const black = Color.fromARGB(255, 30, 30, 30);
+  static const pink = Color.fromRGBO(255, 64, 129, 1);
 }

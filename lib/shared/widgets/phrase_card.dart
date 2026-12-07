@@ -1,24 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:favorite_phrases/ui/widgets/favorite_button.dart';
+import 'package:favorite_phrases/services/phrases_service.dart';
 import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
 import 'package:favorite_phrases/data/database/feelings_source.dart';
-import 'package:favorite_phrases/data/models/phrase.dart';
 import 'package:favorite_phrases/shared/widgets/button.dart';
 
 class const PhraseCard({
-  required final Phrase phrase,
-  required final VoidCallback onFavorite,
-  required final VoidCallback onEdit,
-  required final VoidCallback onDelete,
   final double? height,
   final double? width,
   super.key,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
+  @override
+  State<PhraseCard> createState() => _PhraseCardState();
+}
+
+class _PhraseCardState extends State<PhraseCard> {
+  final _service = PhrasesService.instance();
+
   @override
   Widget build(BuildContext context) {
-    final backgroundColor =
-      FeelingsSource.backgroundColor(feeling: phrase.feeling);
-    final fontColor =
-      FeelingsSource.fontColor(feeling: phrase.feeling);
+    final backgroundColor = FeelingsSource.backgroundColor(
+    feeling: _service.phrase.feeling);
+
+    final fontColor = FeelingsSource.fontColor(
+    feeling: _service.phrase.feeling);
 
     return Material(
       borderRadius: AppThemes.stdBorderRadius,
@@ -26,17 +31,15 @@ class const PhraseCard({
       elevation: 5,
       shadowColor: backgroundColor,
       child: Container(
-        height: height,
-        width: width,
+        height: widget.height,
+        width: widget.width,
         padding: AppThemes.stdPadding,
         child: Column(
+          spacing: 12,
           mainAxisAlignment: .center,
-          mainAxisSize: .min,
-          children: [
-            const Spacer(),     
-            // Phrase
+          children: [   
             Text(
-              phrase.phrase,
+              _service.phrase.phrase,
               textAlign: .center,
               style: TextStyle(
                 color: fontColor,
@@ -44,49 +47,25 @@ class const PhraseCard({
                 fontWeight: .bold,
               ),
             ),
-      
-            const SizedBox(height: 12),
-      
-            // Source
             Text(
-              phrase.source,
+              _service.phrase.source,
               textAlign: .center,
               style: TextStyle(
                 color: fontColor,
                 fontSize: 14,
               ),
             ),
-
-            const Spacer(),
-
-            Material(
-              color: fontColor,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onFavorite,
-                child: Container(
-                  padding: AppThemes.stdPadding,
-                  decoration: const ShapeDecoration(
-                    shape: CircleBorder(),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      phrase.isFavorite
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                      color: phrase.isFavorite
-                        ? Colors.pinkAccent
-                        : backgroundColor,
-                    ),
-                  ),
-                ),
-              ),
+            const SizedBox(height: 24),
+            FavoriteButton(
+              backgroundColor: fontColor, 
+              fontColor: backgroundColor, 
+              phrase: _service.phrase,
+              update: () async {
+                await _service.updateFavorite();
+                if(!mounted) { return; }
+                setState((){});
+              },
             ),
-      
-            const SizedBox(height: 12),
-      
-            // Actions
             Row(
               spacing: 5,
               children: [
@@ -94,7 +73,7 @@ class const PhraseCard({
                   child: Button(
                     label: "Editar",
                     icon: Icons.edit,
-                    onPressed: onEdit,
+                    onPressed: (){},
                     backgroundColor: backgroundColor,
                     foregroundColor: fontColor,
                   ),
@@ -104,14 +83,13 @@ class const PhraseCard({
                   child: Button(
                     label: "Excluir",
                     icon: Icons.delete,
-                    onPressed: onDelete,
+                    onPressed: (){},
                     backgroundColor: backgroundColor,
                     foregroundColor: fontColor,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
           ],
         ),
       ),
