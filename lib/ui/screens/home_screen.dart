@@ -32,8 +32,8 @@ class _HomeScreenState extends State<HomeScreen> {
         screens: Screens(
           upScreen: AddPhraseScreen(service: _service),
           rightScreen: const HomeScreen(),
-          leftScreen: const FavoritePhrasesScreen(),
-          bottomScreen: const FilterFeelingsScreen(),
+          leftScreen: FavoritePhrasesScreen(service: _service),
+          bottomScreen: FilterFeelingsScreen(service: _service),
         ),
         navTypes: const DirectionsNavType(
           right: .pushReplacement,

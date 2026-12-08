@@ -16,11 +16,18 @@ final class PhrasesService._() {
   Phrase _phrase = .empty();
   Phrase get phrase => _phrase;
 
+  final _favoritePhrases = <Phrase>[];
+  List<Phrase> get favoritePhrases => _favoritePhrases;
+
+  final _phrasesByFeeling = <Phrase>[];
+  List<Phrase> get phrasesByFeeling => _phrasesByFeeling;
+
   Feeling _feeling = .empty();
   Feeling get feeling => _feeling;
 
-  final List<Feeling> _feelings = [];
+  final _feelings = <Feeling>[];
   List<Feeling> get feelings => .unmodifiable(_feelings);
+
 
   void resetFeeling() => _feeling = .empty();
 
@@ -36,6 +43,9 @@ final class PhrasesService._() {
     _currentPhraseID = _phrase.id;
   }
 
+  void updatePhraseInMemory({required Phrase newPhrase}) =>
+    _phrase = newPhrase;
+
   Future<void> updateFavorite() async {
     _phrase = Phrase(
       id: _phrase.id, 
@@ -47,10 +57,11 @@ final class PhrasesService._() {
     await db.updatePhrase(phrase: phrase);
   }
 
-  Future<int> addPhrase({required Phrase phrase}) async {
-    return await db.insertPhrase(phrase: phrase);
-  }
-    
+  Future<int> updatePhrase({required Phrase phrase}) async =>
+    await db.updatePhrase(phrase: phrase);
+
+  Future<int> addPhrase({required Phrase phrase}) async =>
+    await db.insertPhrase(phrase: phrase);
 
   Future<int> deletePhrase({required int id}) async {
     final response = await db.deletePhrase(id: id);
@@ -58,5 +69,15 @@ final class PhrasesService._() {
       await sortPhrase();
     }
     return response;
+  }
+
+  Future<void> selectFavoritePhrases() async {
+    _favoritePhrases.clear();
+    _favoritePhrases.addAll(await db.selectFavoritePhrases()); 
+  }
+
+  Future<void> selectPhrasesByFeeling({required String feeling}) async {
+    _phrasesByFeeling.clear();
+    _phrasesByFeeling.addAll(await db.selectPhrasesByFeeling(feeling: feeling));
   }
 }

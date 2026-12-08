@@ -70,13 +70,6 @@ final class AppDatabase._() {
   //                                      SELECT
   //---------------------------------------------------------------------------------------------
 
-  Phrases selectAllPhrases() async {
-    final db = await database;
-    final data = await db.rawQuery(selectAllPhrasesQuery);
-
-    return _phrases(data: data);
-  }
-
   Phrases selectPhrasesByFeeling({required String feeling}) async {
     final db = await database;
     final data = await db.rawQuery(

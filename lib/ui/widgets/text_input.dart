@@ -5,6 +5,7 @@ import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
 class const TextInput({
   required final TextEditingController controller,
   required final String label,
+  required final bool expands,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -15,6 +16,11 @@ class const TextInput({
       style: TextStyle(
         color: AppColors.neutroFont.withValues(alpha: 0.8)
       ),
+      expands: expands,
+      minLines: expands ? null : 1,
+      maxLines: expands ? null : 3,
+      textAlignVertical: .top,
+      textCapitalization: .sentences,
       decoration: InputDecoration(
         hint: Text(
           label,
@@ -28,6 +34,9 @@ class const TextInput({
         filled: true,
         fillColor: AppColors.background3,
       ),
+      onTapOutside: (_) {
+        FocusScope.of(context).unfocus();
+      },
     );
   }
 }

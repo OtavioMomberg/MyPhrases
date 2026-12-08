@@ -47,13 +47,18 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              TextInput(
-                label: "Insira uma frase",
-                controller: phraseController,
+              SizedBox(
+                height: 100,
+                child: TextInput(
+                  label: "Insira uma frase",
+                  controller: phraseController,
+                  expands: true,
+                ),
               ),
               TextInput(
                 label: "Insira a fonte da frase",
                 controller: sourceController,
+                expands: false,
               ),
               ExpansibleWidget(
                 controller: feelingController,

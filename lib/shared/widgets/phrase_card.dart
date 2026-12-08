@@ -1,6 +1,7 @@
-import 'package:custom_feedback/custom_feedback.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
+import 'package:favorite_phrases/core/constants/routes/app_routes.dart';
+import 'package:favorite_phrases/ui/screens/update_phrase_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:custom_feedback/custom_feedback.dart';
 import 'package:favorite_phrases/core/exports/phrase_card_export.dart';
 
 class const PhraseCard({
@@ -70,7 +71,7 @@ class _PhraseCardState extends State<PhraseCard> {
                   child: Button(
                     label: "Editar",
                     icon: Icons.edit,
-                    onPressed: (){},
+                    onPressed: _update,
                     backgroundColor: backgroundColor,
                     foregroundColor: fontColor,
                   ),
@@ -91,6 +92,18 @@ class _PhraseCardState extends State<PhraseCard> {
         ),
       ),
     );
+  }
+
+  void _update() {
+    Navigator.push(
+      context,
+      AppRoutes.navigate(
+        screen: UpdatePhraseScreen(service: _service),
+      ),
+    ).then((_) {
+      if(!mounted) { return; }
+      setState(() {});
+    });
   }
 
   Future<void> _delete() async {
