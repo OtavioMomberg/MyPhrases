@@ -1,7 +1,7 @@
-import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
-import 'package:favorite_phrases/services/phrases_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
 import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
+import 'package:favorite_phrases/services/phrases_service.dart';
 
 class const ExpansibleHeader({
   required final ExpansibleController controller,
@@ -38,7 +38,6 @@ class _ExpansibleHeaderState extends State<ExpansibleHeader> {
               widget.controller.isExpanded
                 ? widget.controller.collapse()
                 : widget.controller.expand();
-              setState(() {});
             },
             icon: Icon(
               widget.controller.isExpanded

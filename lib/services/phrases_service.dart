@@ -47,8 +47,16 @@ final class PhrasesService._() {
     await db.updatePhrase(phrase: phrase);
   }
 
-  Future<void> addPhrase({required Phrase phrase}) async {
-    final response = await db.insertPhrase(phrase: phrase);
-    print(response);
+  Future<int> addPhrase({required Phrase phrase}) async {
+    return await db.insertPhrase(phrase: phrase);
+  }
+    
+
+  Future<int> deletePhrase({required int id}) async {
+    final response = await db.deletePhrase(id: id);
+    if (response > 0) {
+      await sortPhrase();
+    }
+    return response;
   }
 }

@@ -1,11 +1,6 @@
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
-import 'package:favorite_phrases/core/exports/export_to_db.dart';
-import 'package:favorite_phrases/services/phrases_service.dart';
-import 'package:favorite_phrases/shared/widgets/button.dart';
-import 'package:favorite_phrases/shared/widgets/formatted_container.dart';
-import 'package:favorite_phrases/ui/widgets/expansible_widget.dart';
-import 'package:favorite_phrases/ui/widgets/text_input.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:custom_feedback/custom_feedback.dart';
+import 'package:favorite_phrases/core/exports/add_phrase_export.dart';
 
 class const AddPhraseScreen({
   required final PhrasesService service,
@@ -71,7 +66,7 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
                 onPressed: _add, 
                 backgroundColor: AppColors.darkGrey, 
                 foregroundColor: AppColors.background3,
-                height: 60
+                height: 60,
               ),
             ],
           ),
@@ -80,7 +75,15 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
     );
   }
   Future<void> _add() async {
-    if(phraseController.text == "" || sourceController.text == "" || widget.service.feeling.feeling == defaultFeelingText) {
+    if(!_checkFieldsEmpty()) {
+      CustomFeedback.errorDialog(
+        context: context,
+        title: "⚠️ Erro ⚠️",
+        content: "\nCampos não preenchidos :o\n",
+        backgroundColor: AppColors.background3,
+        fontColor: AppColors.darkGrey,
+        closeTime: const Duration(milliseconds: 1500),
+      );
       return;
     }
     final phrase = Phrase(
@@ -91,9 +94,35 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
       isFavorite: false
     );
 
-    await widget.service.addPhrase(phrase: phrase);
+    final result = await widget.service.addPhrase(phrase: phrase);
     
     if(!mounted) { return; }
-    Navigator.pop(context);
+    if(result > 0) {
+      CustomFeedback.responseSnackbar(
+        context: context,
+        content: "Frase adicionada! ;)",
+        backgroundColor: AppColors.darkGrey,
+        txtColor: AppColors.background3,
+        duration: const Duration(milliseconds: 1500),
+        padding: const .symmetric(horizontal: 10, vertical: 20)
+      ); 
+      Navigator.pop(context);
+      return;
+    }
+    CustomFeedback.responseSnackbar(
+      context: context,
+      content: "Erro ao adicionar frase :(",
+      backgroundColor: AppColors.darkGrey,
+      txtColor: AppColors.background3,
+      duration: const Duration(milliseconds: 1500),
+      padding: const .symmetric(horizontal: 10, vertical: 20)
+    );   
+  }
+
+  bool _checkFieldsEmpty() {
+    if (phraseController.text == "") { return false; }
+    if (sourceController.text == "") { return false; }
+    if (widget.service.feeling.feeling == defaultFeelingText) { return false; }
+    return true;
   }
 }
