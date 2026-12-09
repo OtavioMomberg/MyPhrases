@@ -1,21 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:favorite_phrases/core/exports/favorite_phrases_screen_export.dart';
 
-class const FavoritePhrasesScreen({
-  required final PhrasesService service,
-  super.key,
-}) extends StatefulWidget {
+class const FavoritePhrasesScreen({super.key}) extends StatefulWidget {
   @override
   State<FavoritePhrasesScreen> createState() => _FavoritePhrasesScreenState();
 }
 
 class _FavoritePhrasesScreenState extends State<FavoritePhrasesScreen> {
+  final _service = PhrasesService.instance();
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _selectFavoritePhrases();
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) async => await _selectFavoritePhrases(),
+    );
   }
 
   @override
@@ -35,8 +34,8 @@ class _FavoritePhrasesScreenState extends State<FavoritePhrasesScreen> {
             ),
             const SizedBox(height: 20),
             PhrasesList(
-              itens: widget.service.favoritePhrases, 
-              onTap: widget.service.updatePhraseInMemory,
+              itens: _service.favoritePhrases, 
+              onTap: _service.updatePhraseInMemory,
             ),
           ],
         ),
@@ -45,7 +44,7 @@ class _FavoritePhrasesScreenState extends State<FavoritePhrasesScreen> {
   }
 
   Future<void> _selectFavoritePhrases() async {
-    await widget.service.selectFavoritePhrases();
+    await _service.selectFavoritePhrases();
     if(!mounted) { return; }
     setState(() {});
   }

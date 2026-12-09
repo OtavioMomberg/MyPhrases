@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
+import 'package:favorite_phrases/core/themes/app_themes.dart';
 
 class const FormattedContainer({
   final EdgeInsetsGeometry padding = AppThemes.stdPadding,

@@ -176,7 +176,7 @@ LinearGradient(
     - Amor => Red
     - Felicidade => Yellow
     - Calma => Green
-    - Saudade => Orange
+    - Saudade => Purple
     - Tristeza => Blue
     - Neutro => Grey
 
@@ -184,7 +184,7 @@ LinearGradient(
     - Amor => White
     - Felicidade => Dark Grey
     - Calma => White Greyish
-    - Saudade => Smooth Black
+    - Saudade => White
     - Tristeza => White Greyish
     - Neutro => Smooth Black  
 
@@ -227,11 +227,9 @@ LinearGradient(
 ```text
 lib/
 ├── core/
-│   ├── constants/
-├── ├── ├── routes/
-│   ├── └── themes/
-│   ├── exports/
-│   └── utils/
+├── ├── routes/
+│   ├── themes/
+│   └── exports/
 │
 ├── data/
 │   ├── database/

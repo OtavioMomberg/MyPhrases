@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
-import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
+import 'package:favorite_phrases/core/themes/app_colors.dart';
+import 'package:favorite_phrases/core/themes/app_themes.dart';
 import 'package:favorite_phrases/services/phrases_service.dart';
 
 class const ExpansibleBody({
@@ -36,10 +36,8 @@ class const ExpansibleBody({
                 },
                 title: Center(
                   child: Text(
-                    service.feelings[index].feeling,
-                    style: const TextStyle(
-                      color: AppColors.darkGrey,
-                    ),
+                    service.feelings[index].name,
+                    style: const TextStyle(color: AppColors.darkGrey),
                   ),
                 ),
               ),

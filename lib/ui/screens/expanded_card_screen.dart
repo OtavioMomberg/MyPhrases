@@ -1,6 +1,6 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:favorite_phrases/shared/widgets/formatted_container.dart';
 import 'package:favorite_phrases/shared/widgets/phrase_card.dart';
-import 'package:material_ui/material_ui.dart';
 
 class const ExpandedCardScreen({super.key}) extends StatelessWidget {
   @override
@@ -14,7 +14,7 @@ class const ExpandedCardScreen({super.key}) extends StatelessWidget {
         child: Center(
           child: PhraseCard(
             height: size.height * .7,
-            width: size.width * .85,
+            width: size.width * .9,
           ),
         ),
       ),

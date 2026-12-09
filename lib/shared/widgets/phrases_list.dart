@@ -27,10 +27,7 @@ class const PhrasesList({
               ),
             );
           }
-          return Tile(
-            phrase: itens[index],
-            onTap: onTap,
-          );
+          return Tile(phrase: itens[index], onTap: onTap);
         },
       ),
     );
@@ -39,7 +36,7 @@ class const PhrasesList({
 
 class const Tile({
   required final Phrase phrase,
-  final void Function({required Phrase newPhrase})? onTap,
+  final OnTap? onTap,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -53,7 +50,9 @@ class const Tile({
           onTap!(newPhrase: phrase);
           Navigator.push(
             context,
-            AppRoutes.navigate(screen: const ExpandedCardScreen()),
+            AppRoutes.navigate(
+              screen: const ExpandedCardScreen(),
+            ),
           );
         },
         shape: const RoundedRectangleBorder(

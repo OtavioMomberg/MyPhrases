@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
+import 'package:favorite_phrases/core/themes/app_themes.dart';
+import 'package:favorite_phrases/core/themes/app_colors.dart';
 import 'package:favorite_phrases/services/phrases_service.dart';
 
 class const ExpansibleHeader({
@@ -27,7 +27,7 @@ class _ExpansibleHeaderState extends State<ExpansibleHeader> {
           Padding(
             padding: const .only(left: 10),
             child: Text(
-              widget.service.feeling.feeling,
+              widget.service.feeling.name,
               style: TextStyle(
                 color: AppColors.neutroFont.withValues(alpha: 0.8),
               ),
@@ -36,13 +36,13 @@ class _ExpansibleHeaderState extends State<ExpansibleHeader> {
           IconButton(
             onPressed: () {
               widget.controller.isExpanded
-                ? widget.controller.collapse()
-                : widget.controller.expand();
+                  ? widget.controller.collapse()
+                  : widget.controller.expand();
             },
             icon: Icon(
               widget.controller.isExpanded
-                ? Icons.arrow_upward
-                : Icons.arrow_downward,
+                  ? Icons.arrow_upward
+                  : Icons.arrow_downward,
               color: AppColors.neutroFont.withValues(alpha: 0.8),
             ),
           ),

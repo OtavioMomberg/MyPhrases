@@ -7,7 +7,7 @@ final class const Phrase({
   required final String feeling,
   required final bool isFavorite,
 }) {
-  factory empty() => Phrase(
+  factory empty() => const Phrase(
     id: 0, 
     phrase: "Sem Frases Salvas :(", 
     source: "", 

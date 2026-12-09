@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:custom_feedback/custom_feedback.dart';
 import 'package:favorite_phrases/core/exports/add_phrase_export.dart';
 
-class const AddPhraseScreen({
-  required final PhrasesService service,
-  super.key,
-}) extends StatefulWidget {
+class const AddPhraseScreen({super.key}) extends StatefulWidget {
   @override
   State<AddPhraseScreen> createState() => _AddPhraseScreenState();
 }
 
-class _AddPhraseScreenState extends State<AddPhraseScreen> {
+class _AddPhraseScreenState extends State<AddPhraseScreen> with SnackbarMixin, DialogMixin {
+  final _service = PhrasesService.instance();
   final phraseController = TextEditingController();
   final sourceController = TextEditingController();
   final feelingController = ExpansibleController();
@@ -18,7 +15,7 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
   @override
   void initState() {
     super.initState();
-    widget.service.resetFeeling();
+    _service.resetFeeling();
   }
 
   @override
@@ -42,7 +39,7 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
               const Text(
                 "Adicionar Frase",
                 style: TextStyle(
-                  color: AppColors.darkGrey,
+                  color: AppColors.darkGrey, 
                   fontSize: 20,
                 ),
               ),
@@ -62,14 +59,14 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
               ),
               ExpansibleWidget(
                 controller: feelingController,
-                service: widget.service,
+                service: _service,
               ),
               const SizedBox(height: 20),
               Button(
-                label: "Add", 
-                icon: Icons.add, 
-                onPressed: _add, 
-                backgroundColor: AppColors.darkGrey, 
+                label: "Add",
+                icon: Icons.add,
+                onPressed: _add,
+                backgroundColor: AppColors.darkGrey,
                 foregroundColor: AppColors.background3,
                 height: 60,
               ),
@@ -79,55 +76,38 @@ class _AddPhraseScreenState extends State<AddPhraseScreen> {
       ),
     );
   }
+
   Future<void> _add() async {
-    if(!_checkFieldsEmpty()) {
-      CustomFeedback.errorDialog(
-        context: context,
-        title: "⚠️ Erro ⚠️",
+    if (!_checkFieldsEmpty()) {
+      return errorDialog(
+        context: context, 
+        title: "⚠️ Erro ⚠️", 
         content: "\nCampos não preenchidos :o\n",
-        backgroundColor: AppColors.background3,
-        fontColor: AppColors.darkGrey,
-        closeTime: const Duration(milliseconds: 1500),
       );
-      return;
     }
-    final phrase = Phrase(
-      id: 1, 
-      phrase: phraseController.text, 
-      source: sourceController.text, 
-      feeling: widget.service.feeling.feeling, 
-      isFavorite: false
+
+    final result = await _service.addPhrase(
+      phrase: Phrase(
+        id: 1,
+        phrase: phraseController.text,
+        source: sourceController.text,
+        feeling: _service.feeling.name,
+        isFavorite: false,
+      ),
     );
 
-    final result = await widget.service.addPhrase(phrase: phrase);
-    
-    if(!mounted) { return; }
-    if(result > 0) {
-      CustomFeedback.responseSnackbar(
-        context: context,
-        content: "Frase adicionada! ;)",
-        backgroundColor: AppColors.darkGrey,
-        txtColor: AppColors.background3,
-        duration: const Duration(milliseconds: 1500),
-        padding: const .symmetric(horizontal: 10, vertical: 20)
-      ); 
-      Navigator.pop(context);
-      return;
+    if (!mounted) { return; }
+    if (result > 0) {
+      snackbar(context: context, text: "Frase adicionada! ;)");
+      return Navigator.pop(context);
     }
-    CustomFeedback.responseSnackbar(
-      context: context,
-      content: "Erro ao adicionar frase :(",
-      backgroundColor: AppColors.darkGrey,
-      txtColor: AppColors.background3,
-      duration: const Duration(milliseconds: 1500),
-      padding: const .symmetric(horizontal: 10, vertical: 20)
-    );   
+    snackbar(context: context, text: "Erro ao adicionar frase :(");
   }
 
   bool _checkFieldsEmpty() {
     if (phraseController.text == "") { return false; }
     if (sourceController.text == "") { return false; }
-    if (widget.service.feeling.feeling == defaultFeelingText) { return false; }
+    if (_service.feeling.name == defaultFeelingText) { return false; }
     return true;
   }
 }

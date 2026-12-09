@@ -2,14 +2,21 @@ import 'package:favorite_phrases/data/database/database.dart';
 import 'package:favorite_phrases/data/models/feeling.dart';
 import 'package:favorite_phrases/data/models/phrase.dart';
 
-const defaultFeelingText = "Selecione um Sentimento";
-
 final class PhrasesService._() {
+  //---------------------------------------------------------------------------------------------
+  //                                      SINGLETON INSTANCE
+  //---------------------------------------------------------------------------------------------
   static final _instance = PhrasesService._();
   factory instance() => _instance;
 
-  final db = AppDatabase.instance();
+  //---------------------------------------------------------------------------------------------
+  //                                      DATABASE INSTANCE
+  //---------------------------------------------------------------------------------------------
+  final _db = AppDatabase.instance();
 
+  //---------------------------------------------------------------------------------------------
+  //                                      PRIVATE VARIABLES AND GETTERS
+  //---------------------------------------------------------------------------------------------
   int _currentPhraseID = 0;
   int get currentPhraseID => _currentPhraseID;
 
@@ -28,56 +35,59 @@ final class PhrasesService._() {
   final _feelings = <Feeling>[];
   List<Feeling> get feelings => .unmodifiable(_feelings);
 
-
+  //---------------------------------------------------------------------------------------------
+  //                                      METHODS
+  //---------------------------------------------------------------------------------------------
   void resetFeeling() => _feeling = .empty();
 
-  Future<void> getFeelings() async {
-    _feelings.addAll(await db.selectFeelings());
-  }
+  void chooseFeeling({required Feeling feel}) => _feeling = feel;
 
-  void chooseFeeling({required Feeling feel}) =>
-    _feeling = feel;
-
-  Future<void> sortPhrase() async {
-    _phrase = await db.selectRandomPhrase(id: _currentPhraseID);
-    _currentPhraseID = _phrase.id;
-  }
-
-  void updatePhraseInMemory({required Phrase newPhrase}) =>
-    _phrase = newPhrase;
-
-  Future<void> updateFavorite() async {
-    _phrase = Phrase(
-      id: _phrase.id, 
-      phrase: _phrase.phrase, 
-      source: _phrase.source, 
-      feeling: _phrase.feeling, 
-      isFavorite: !_phrase.isFavorite
-    );
-    await db.updatePhrase(phrase: phrase);
-  }
-
-  Future<int> updatePhrase({required Phrase phrase}) async =>
-    await db.updatePhrase(phrase: phrase);
+  Future<void> selectFeelings() async =>
+    _feelings.addAll(await _db.selectFeelings());
 
   Future<int> addPhrase({required Phrase phrase}) async =>
-    await db.insertPhrase(phrase: phrase);
+    await _db.insertPhrase(phrase: phrase);
 
-  Future<int> deletePhrase({required int id}) async {
-    final response = await db.deletePhrase(id: id);
-    if (response > 0) {
-      await sortPhrase();
-    }
-    return response;
+  Future<void> sortPhrase() async {
+    _phrase = await _db.selectRandomPhrase(id: _currentPhraseID);
+    _currentPhraseID = _phrase.id;
   }
 
   Future<void> selectFavoritePhrases() async {
     _favoritePhrases.clear();
-    _favoritePhrases.addAll(await db.selectFavoritePhrases()); 
+    _favoritePhrases.addAll(await _db.selectFavoritePhrases());
   }
 
-  Future<void> selectPhrasesByFeeling({required String feeling}) async {
+  Future<void> selectPhrasesByFeeling() async {
     _phrasesByFeeling.clear();
-    _phrasesByFeeling.addAll(await db.selectPhrasesByFeeling(feeling: feeling));
+    _phrasesByFeeling.addAll(
+      await _db.selectPhrasesByFeeling(feeling: _feeling.name),
+    );
+  }
+
+  void updatePhraseInMemory({required Phrase newPhrase}) => 
+    _phrase = newPhrase;
+
+  Future<int> updatePhrase() async => 
+    await _db.updatePhrase(phrase: _phrase);
+
+  Future<void> updateFavorite() async {
+    updatePhraseInMemory(
+      newPhrase: Phrase(
+        id: _phrase.id,
+        phrase: _phrase.phrase,
+        source: _phrase.source,
+        feeling: _phrase.feeling,
+        isFavorite: !_phrase.isFavorite,
+      ),
+    );
+
+    await _db.updatePhrase(phrase: phrase);
+  }
+
+  Future<int> deletePhrase() async {
+    final response = await _db.deletePhrase(id: _phrase.id);
+    if (response > 0) { await sortPhrase(); }
+    return response;
   }
 }

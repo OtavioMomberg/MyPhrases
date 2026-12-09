@@ -1,11 +1,11 @@
-import 'package:favorite_phrases/services/phrases_service.dart';
+const defaultFeelingText = "Selecione um Sentimento";
 
 final class const Feeling({
   required final int id, 
-  required final String feeling,
+  required final String name,
 }) {
-  factory empty() => Feeling(
-    id: 1, 
-    feeling: defaultFeelingText,
+  factory empty() => const Feeling(
+    id: 0, 
+    name: defaultFeelingText,
   );
 }

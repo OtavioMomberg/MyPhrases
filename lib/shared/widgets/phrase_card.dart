@@ -1,7 +1,4 @@
-import 'package:favorite_phrases/core/constants/routes/app_routes.dart';
-import 'package:favorite_phrases/ui/screens/update_phrase_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:custom_feedback/custom_feedback.dart';
 import 'package:favorite_phrases/core/exports/phrase_card_export.dart';
 
 class const PhraseCard({
@@ -13,7 +10,7 @@ class const PhraseCard({
   State<PhraseCard> createState() => _PhraseCardState();
 }
 
-class _PhraseCardState extends State<PhraseCard> {
+class _PhraseCardState extends State<PhraseCard> with SnackbarMixin, DialogMixin {
   final _service = PhrasesService.instance();
 
   @override
@@ -60,6 +57,7 @@ class _PhraseCardState extends State<PhraseCard> {
               fontColor: backgroundColor, 
               phrase: _service.phrase,
               update: () async {
+                if (_service.currentPhraseID == 0) { return; }
                 await _service.updateFavorite();
                 if(!mounted) { return; }
                 setState((){});
@@ -95,6 +93,7 @@ class _PhraseCardState extends State<PhraseCard> {
   }
 
   void _update() {
+    if (_service.currentPhraseID == 0) { return; }
     Navigator.push(
       context,
       AppRoutes.navigate(
@@ -107,41 +106,25 @@ class _PhraseCardState extends State<PhraseCard> {
   }
 
   Future<void> _delete() async {
-    final response = await CustomFeedback.confirmDialog(
-      context: context,
-      title: "Confirmar",
-      content: "\nDeseja apagar essa frase?\n",
-      yesText: "Sim",
-      noText: "Não",
-      backgroundColor: AppColors.background3,
-      fontColor: AppColors.darkGrey,
-      buttonColor: AppColors.darkGrey,
-      buttonFontColor: AppColors.background3,
+    if (_service.currentPhraseID == 0) { return; }
+    final response = await confirmDialog(
+      context: context, 
+      title: "Confirmar", 
+      content: "\nDeseja apagar essa frase?\n"
     ) ?? false;
 
     if (response) {
-      final result = await _service.deletePhrase(id: _service.phrase.id);
+      final result = await _service.deletePhrase();
       
       if(!mounted) { return; }
+      setState(() {});
       if (result == 0) {
-        CustomFeedback.responseSnackbar(
-          context: context,
-          content: "Erro ao apagar frase :(",
-          backgroundColor: AppColors.darkGrey,
-          txtColor: AppColors.background3,
-          duration: const Duration(milliseconds: 1500),
-          padding: const .symmetric(horizontal: 10, vertical: 20)
+        return snackbar(
+          context: context, 
+          text: "Erro ao apagar frase :(",
         );
       }
-      setState(() {});
-      CustomFeedback.responseSnackbar(
-        context: context,
-        content: "Frase apagada :)",
-        backgroundColor: AppColors.darkGrey,
-        txtColor: AppColors.background3,
-        duration: const Duration(milliseconds: 1500),
-        padding: const .symmetric(horizontal: 10, vertical: 20)
-      );
+      snackbar(context: context, text: "Frase apagada :)");
     }
   }
 }

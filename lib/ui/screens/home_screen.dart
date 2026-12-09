@@ -7,7 +7,7 @@ class const HomeScreen({super.key}) extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with DialogMixin {
   final _service = PhrasesService.instance();
 
   @override
@@ -29,22 +29,42 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(toolbarHeight: 0),
       body: SwapNavigation(
-        screens: Screens(
-          upScreen: AddPhraseScreen(service: _service),
-          rightScreen: const HomeScreen(),
-          leftScreen: FavoritePhrasesScreen(service: _service),
-          bottomScreen: FilterFeelingsScreen(service: _service),
+        screens: const Screens(
+          upScreen: AddPhraseScreen(),
+          rightScreen: HomeScreen(),
+          leftScreen: FavoritePhrasesScreen(),
+          bottomScreen: FilterFeelingsScreen(),
         ),
         navTypes: const DirectionsNavType(
           right: .pushReplacement,
         ),
         customChild: FormattedContainer(
           useSafeArea: true,
-          child: Center(
-            child: PhraseCard(
-              height: size.height * .6, 
-              width: size.width * .8,
-            ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: .center,
+                children: [
+                  const Text(
+                    "Adicionar Frase",
+                    style: TextStyle(
+                      color: AppColors.darkGrey, 
+                      fontSize: 20,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => helpDialog(context: context), 
+                    icon: const Icon(Icons.help)
+                  ),
+                ],
+              ),
+              const Spacer(),
+              PhraseCard(
+                height: size.height * .6, 
+                width: size.width * .8,
+              ),
+              const Spacer(),
+            ],
           ),
         ),
       ),

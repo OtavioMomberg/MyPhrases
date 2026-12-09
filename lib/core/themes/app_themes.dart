@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
+import 'package:favorite_phrases/core/themes/app_colors.dart';
 
 final class const AppThemes._() {
   static const gradient = LinearGradient(
@@ -36,7 +36,7 @@ final class const AppThemes._() {
 
   static const textSelectionTheme = TextSelectionThemeData(
     cursorColor: AppColors.darkGrey,
-    selectionColor: Color.fromARGB(80, 100, 100, 100),
+    selectionColor: AppColors.darkGrey,
     selectionHandleColor: AppColors.darkGrey,
   );
 

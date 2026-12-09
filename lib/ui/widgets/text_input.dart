@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:favorite_phrases/core/constants/themes/app_colors.dart';
-import 'package:favorite_phrases/core/constants/themes/app_themes.dart';
+import 'package:favorite_phrases/core/themes/app_colors.dart';
+import 'package:favorite_phrases/core/themes/app_themes.dart';
 
 class const TextInput({
   required final TextEditingController controller,
@@ -14,7 +14,7 @@ class const TextInput({
       controller: controller,
       cursorColor: AppColors.darkGrey,
       style: TextStyle(
-        color: AppColors.neutroFont.withValues(alpha: 0.8)
+        color: AppColors.neutroFont.withValues(alpha: 0.8),
       ),
       expands: expands,
       minLines: expands ? null : 1,
@@ -34,9 +34,7 @@ class const TextInput({
         filled: true,
         fillColor: AppColors.background3,
       ),
-      onTapOutside: (_) {
-        FocusScope.of(context).unfocus();
-      },
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
     );
   }
 }

@@ -1,5 +1,8 @@
-export 'package:favorite_phrases/core/constants/themes/app_colors.dart';
+export 'package:favorite_phrases/core/themes/app_colors.dart';
+export 'package:favorite_phrases/core/utils/snackbar_mixin.dart';
+export 'package:favorite_phrases/core/utils/dialog_mixin.dart';
 export 'package:favorite_phrases/data/models/phrase.dart';
+export 'package:favorite_phrases/data/models/feeling.dart';
 export 'package:favorite_phrases/services/phrases_service.dart';
 export 'package:favorite_phrases/shared/widgets/button.dart';
 export 'package:favorite_phrases/shared/widgets/formatted_container.dart';
