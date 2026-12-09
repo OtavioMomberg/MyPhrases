@@ -19,7 +19,6 @@ see them in a simple way and organize them into some categories to make easier t
 
 - sqflite
 - path
-- flutter_launcher_icons
 - swap_navigation
 - custom_feedback
 
